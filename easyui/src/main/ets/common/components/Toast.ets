@@ -22,7 +22,34 @@ import lottie from '@ohos/lottie'
 @Component
 export struct Toast_default{
   @Link content: string;
-  @Link comp_visibility: Visibility;
+  @Link @Watch("updateHideTimer") comp_visibility: Visibility;
+  private hideTimer: number = -1;
+
+  aboutToAppear(): void {
+    this.updateHideTimer();
+  }
+
+  aboutToDisappear(): void {
+    this.clearHideTimer();
+  }
+
+  private clearHideTimer(): void {
+    if (this.hideTimer !== -1) {
+      clearTimeout(this.hideTimer);
+      this.hideTimer = -1;
+    }
+  }
+
+  private updateHideTimer(): void {
+    this.clearHideTimer();
+    if (this.comp_visibility === Visibility.Visible) {
+      this.hideTimer = setTimeout(() => {
+        this.hideTimer = -1;
+        this.comp_visibility = Visibility.Hidden;
+      }, 3000);
+    }
+  }
+
   build(){
     Row(){
       Text(this.content)
@@ -39,11 +66,6 @@ export struct Toast_default{
     .backgroundColor(Color.Black)
     .opacity(0.7)
     .visibility(this.comp_visibility)
-    .onAppear(() => {
-      setInterval(() => {
-        this.comp_visibility = Visibility.Hidden;
-      }, 3000)
-    })
   }
 }
 
