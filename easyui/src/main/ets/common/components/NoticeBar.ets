@@ -26,6 +26,7 @@ export struct NoticeBar_default{
   @State notice_text: string = "滚动文本滚动文本滚动文本";//滚动文本
   @State notice_textLen: number = 0;//滚动文本长度
   @State roll_number: number = 0;//向左滚动值
+  private rollTimer: number = -1;
 
   build(){
     Stack(){
@@ -61,12 +62,19 @@ export struct NoticeBar_default{
       .width("84%")
       .position({x: "10%"})
       .onAppear(() => {
-        setInterval(() => {
+        if (this.rollTimer !== -1) {
+          return;
+        }
+        this.rollTimer = setInterval(() => {
           if(this.roll_number >= -(this.notice_textLen-1) * 15)
             this.roll_number -= 3;
           else
             this.roll_number = this.cur_width * 0.9;
         }, 50);
+      })
+      .onDisappear(() => {
+        clearInterval(this.rollTimer);
+        this.rollTimer = -1;
       })
 
       //末尾间隙
